@@ -1,7 +1,7 @@
 Summary: Command-line tools and library for transforming PDF files
 Name:    qpdf
 Version: 7.1.1
-Release: 7%{?dist}
+Release: 10%{?dist}
 # MIT: e.g. libqpdf/sha2.c
 # upstream uses ASL 2.0 now, but he allowed others to distribute qpdf under
 # old license (see README)
@@ -11,6 +11,8 @@ Source0: http://downloads.sourceforge.net/sourceforge/qpdf/qpdf-%{version}.tar.g
 
 Patch0:  qpdf-doc.patch
 Patch1:  qpdf-CVE-2018-9918.patch
+Patch2:  qpdf-gnutls-crypto.patch
+Patch3:  qpdf-relax.patch
 
 # gcc and gcc-c++ are no longer in buildroot by default
 # gcc is needed for qpdf-ctest.c
@@ -31,6 +33,10 @@ BuildRequires: perl(Digest::MD5)
 BuildRequires: autoconf
 BuildRequires: automake
 BuildRequires: libtool
+
+# for crypto by gnutls
+BuildRequires: gnutls-devel
+BuildRequires: pkgconf-pkg-config
 
 Requires: qpdf-libs%{?_isa} = %{version}-%{release}
 
@@ -72,6 +78,10 @@ QPDF Manual
 %patch0 -p1 -b .doc
 #  CVE-2018-9918 qpdf: stack exhaustion in QPDFObjectHandle and QPDF_Dictionary classes in libqpdf.a [fedora-all]
 %patch1 -p1 -b .CVE-2018-9918
+# 1605101 - qpdf: should not re-implement crypto
+%patch2 -p1 -b .gnutls-crypto
+# 1605101 - downstream patch for relaxing crypto for deterministic id and decrypt
+%patch3 -p1 -b .relax
 
 sed -i -e '1s,^#!/usr/bin/env perl,#!/usr/bin/perl,' qpdf/fix-qdf
 
@@ -80,7 +90,8 @@ sed -i -e '1s,^#!/usr/bin/env perl,#!/usr/bin/perl,' qpdf/fix-qdf
 autoreconf --verbose --force --install
 
 %configure --disable-static \
-           --enable-show-failed-test-output
+           --enable-show-failed-test-output \
+           --enable-gnutls
 
 make %{?_smp_mflags}
 
@@ -118,6 +129,15 @@ make check
 
 
 %changelog
+* Tue Sep 10 2019 Zdenek Dohnal <zdohnal@redhat.com> - 7.1.1-10
+- used bad define in previous commit
+
+* Tue Sep 10 2019 Zdenek Dohnal <zdohnal@redhat.com> - 7.1.1-9
+- 1605101 - qpdf: should not re-implement crypto - episode II - relaxing crypto for decrypt
+
+* Thu Sep 05 2019 Zdenek Dohnal <zdohnal@redhat.com> - 7.1.1-8
+- 1605101 - qpdf: should not re-implement crypto
+
 * Tue Jul 24 2018 Zdenek Dohnal <zdohnal@redhat.com> - 7.1.1-7
 - correcting license
 
