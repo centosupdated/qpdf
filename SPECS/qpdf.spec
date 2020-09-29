@@ -1,14 +1,17 @@
 Summary: Command-line tools and library for transforming PDF files
 Name:    qpdf
 Version: 5.0.1
-Release: 3%{?dist}
+Release: 4%{?dist}
 # MIT: e.g. libqpdf/sha2.c
 License: Artistic 2.0 and MIT
 Group:   System Environment/Base
 URL:     http://qpdf.sourceforge.net/
 Source0: http://downloads.sourceforge.net/sourceforge/qpdf/qpdf-%{version}.tar.gz
+Source1: page-no-content.pdf
 
 Patch0:  qpdf-doc.patch
+Patch1:  qpdf-contents.patch
+Patch2:  qpdf-adf.patch
 
 BuildRequires: zlib-devel
 BuildRequires: pcre-devel
@@ -63,8 +66,15 @@ QPDF Manual
 
 # fix 'complete manual location' note in man pages
 %patch0 -p1 -b .doc
+# Fix "unknown object type inspecting /Contents key in page dictionary"
+%patch1 -p1 -b .contents
+# Fix parsing of ADF files (#1425969)
+%patch2 -p1 -b .adf
 
 sed -i -e '1s,^#!/usr/bin/env perl,#!/usr/bin/perl,' qpdf/fix-qdf
+
+# copy pdf needed for upstream test suite into proper place
+%{_bindir}/cp -p %{SOURCE1} qpdf/qtest/qpdf
 
 %build
 # work-around check-rpaths errors
@@ -112,6 +122,12 @@ make check
 %doc __doc/*
 
 %changelog
+* Tue Jan 28 2020 Zdenek Dohnal <zdohnal@redhat.com> - 5.0.1-4
+- 1425969 - Exception: unable to recover stream data on problematic PDFs
+
+* Fri Jan 17 2020 Zdenek Dohnal <zdohnal@redhat.com> - 5.0.1-4
+- 1779408 -Fix "unknown object type inspecting /Contents key in page dictionary"
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 5.0.1-3
 - Mass rebuild 2014-01-24
 
