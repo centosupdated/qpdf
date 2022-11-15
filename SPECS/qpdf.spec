@@ -1,7 +1,7 @@
 Summary: Command-line tools and library for transforming PDF files
 Name:    qpdf
 Version: 10.3.1
-Release: 4%{?dist}.1
+Release: 6%{?dist}
 # MIT: e.g. libqpdf/sha2.c
 # upstream uses ASL 2.0 now, but he allowed other to distribute qpdf under
 # old license (see README)
@@ -153,8 +153,11 @@ make check
 
 
 %changelog
-* Thu Jul 14 2022 Zdenek Dohnal <zdohnal@redhat.com> - 10.3.1-4.1
+* Fri Jul 15 2022 Zdenek Dohnal <zdohnal@redhat.com> - 10.3.1-6
 - 2106940 - FIPS breaks pdftopdf and bannertopdf
+
+* Wed Jun 29 2022 Zdenek Dohnal <zdohnal@redhat.com> - 10.3.1-5
+- 2095993 - Move qpdf to CRB repository
 
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 10.3.1-4
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
